@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kidishka — Sweet Page</title>
+  <style>
+    :root{--pink1:#ffdff0;--pink2:#ffb6d5;--accent:#ff6fa3;--white:#fff}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    html{font-size:16px}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:linear-gradient(180deg,var(--pink1),var(--pink2));color:#2b1a2f;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+
+    /* Screen containers */
+    .screen{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center}
+
+    /* Password screen */
+    #screen-password{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px}
+    .pw-card{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);padding:28px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,0.12);text-align:center;max-width:420px;width:100%}
+    .pw-card h1{margin:0;font-size:clamp(16px,2vw,20px);letter-spacing:1px;color:#641942}
+    .pw-input{margin-top:12px;display:flex;gap:8px;align-items:center}
+    input[type="password"]{padding:12px 14px;border-radius:12px;border:2px solid rgba(100,25,66,0.12);font-size:clamp(15px,2.2vw,18px);flex:1}
+    button.primary{padding:12px 16px;border-radius:12px;border:none;background:var(--accent);color:var(--white);cursor:pointer;font-weight:700}
+    .pw-hint{font-size:13px;color:#7b4763;margin-top:8px}
+    .error{color:#b80000;margin-top:8px;font-weight:700}
+
+    /* Splash */
+    #screen-splash{display:none;align-items:center;justify-content:center;flex-direction:column;padding:40px}
+    .splash-box{font-size:clamp(20px,4vw,34px);font-weight:800;color:#fff;text-align:center;text-shadow:0 8px 28px rgba(0,0,0,0.2);letter-spacing:1px}
+    .fade{transition:opacity .6s ease, transform .6s ease}
+    .hidden{opacity:0;pointer-events:none}
+    .blurred{filter:blur(6px);transition:filter .25s ease}
+
+    /* Main app */
+    #app{display:none;flex-direction:column;min-height:100vh}
+    header{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    header h2{margin:0;color:#3b1730;font-size:clamp(18px,2.2vw,24px)}
+
+    /* Top nav */
+    nav.top-nav{display:flex;gap:8px;padding:10px 12px;background:rgba(255,255,255,0.72);backdrop-filter:blur(6px);border-radius:14px;margin-left:8px}
+    nav.top-nav button{background:transparent;border:0;padding:10px 12px;border-radius:10px;font-weight:700;cursor:pointer;font-size:clamp(13px,1.8vw,16px)}
+    nav.top-nav button.active{background:linear-gradient(90deg,var(--accent),#ff84b2);color:var(--white);box-shadow:0 6px 20px rgba(255,105,160,0.12)}
+
+    main.container{flex:1;padding:18px 16px;position:relative;overflow:auto}
+    .tabs-viewport{position:relative;height:100%;min-height:360px}
+    .tab{position:relative;inset:0;padding:8px;opacity:0;transform:translateX(8%);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s}
+    .tab.show{opacity:1;transform:translateX(0)}
+
+    /* Page common */
+    .card{background:rgba(255,255,255,0.94);padding:20px;border-radius:14px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,0.06);width:100%}
+    .title{font-size:clamp(18px,2.4vw,26px);font-weight:800;margin-bottom:10px;color:#4a1d33}
+    .lead{font-size:clamp(16px,2.1vw,20px);font-weight:600;color:#5b2b46}
+    p.big{font-size:clamp(17px,2.1vw,20px);margin:14px 0}
+
+    /* Letter inline page styles (full card L1) */
+    .letter-wrap{display:flex;justify-content:center}
+    .letter{max-width:900px;padding:28px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,250,255,0.95));backdrop-filter:blur(6px);box-shadow:0 18px 40px rgba(18,9,15,0.07);position:relative;overflow:hidden}
+    .letter h1{margin:0 0 10px 0;font-size:clamp(22px,3vw,34px);text-align:center}
+    .letter p{font-size:clamp(17px,2.2vw,20px);color:#3b1730;margin:10px 0}
+    .letter-preview{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px}
+    .preview-title{font-size:clamp(20px,2.8vw,30px);font-weight:800}
+    .open-btn{padding:10px 14px;border-radius:12px;border:none;background:var(--accent);color:var(--white);cursor:pointer;font-weight:700}
+
+    @keyframes firstLetterPop{0%{transform:scale(.98) translateY(8px);opacity:0}60%{transform:scale(1.02) translateY(-6px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}
+    .first-appear{animation:firstLetterPop .9s cubic-bezier(.2,.85,.25,1) both}
+
+    /* Gallery G1: taller images in 3 columns (G3) */
+    .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .gallery-grid img{width:100%;height:clamp(300px,60vh,550px);object-fit:cover;border-radius:12px;transition:transform .35s,filter .35s}
+    .gallery-grid img:hover{transform:scale(1.03)}
+    .gallery-card{max-height:70vh;overflow:auto;padding:12px}
+    .gallery-note{text-align:center;margin-top:12px;font-weight:800;font-size:clamp(15px,1.9vw,18px)}
+
+    /* Music M1: simple list with covers (Spotify-like feel) */
+    .music-list{display:flex;flex-direction:column;gap:12px}
+    .music-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,245,250,0.95));box-shadow:0 8px 22px rgba(0,0,0,0.05);cursor:pointer}
+    .music-cover{width:64px;height:64px;border-radius:8px;object-fit:cover;flex-shrink:0}
+    .music-meta{display:flex;flex-direction:column}
+    .music-title{font-weight:700}
+    .music-artist{opacity:.6;font-size:.95em}
+
+    /* Reminders (checkboxes) */
+    .reminders{display:flex;flex-direction:column;gap:12px}
+    .rem-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,245,250,0.95));box-shadow:0 8px 18px rgba(0,0,0,0.04)}
+    .rem-item input[type="checkbox"]{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
+    .rem-item label{font-weight:700}
+
+    footer{padding:18px;text-align:center;color:rgba(43,26,47,0.65)}
+
+    /* floating hearts */
+    .float-heart{position:fixed;pointer-events:none;opacity:.36;font-size:18px;filter:drop-shadow(0 6px 8px rgba(255,105,160,0.08));animation:floatUp linear infinite}
+    @keyframes floatUp{0%{transform:translateY(110vh) scale(.6) rotate(0);opacity:.45}70%{opacity:.35}100%{transform:translateY(-30vh) scale(1.2) rotate(360deg);opacity:0}}
+
+    /* responsive */
+    @media (max-width:900px){
+      .letter{padding:20px}
+      .gallery-grid{grid-template-columns:repeat(2,1fr)}
+      .gallery-grid img{height:220px}
+    }
+    @media (max-width:520px){
+      nav.top-nav{padding:8px}
+      .gallery-grid{grid-template-columns:repeat(1,1fr)}
+      .gallery-grid img{height:320px}
+    }
+  </style>
+</head>
+<body>
+  <!-- Password screen -->
+  <div id="screen-password" class="screen">
+    <div class="pw-card">
+      <h1>WRITE THE SECRET PASSWORD</h1>
+      <div class="pw-input">
+        <input id="pw" type="password" placeholder="Type password and press Enter" autocomplete="off" />
+        <button id="pw-btn" class="primary">Enter</button>
+      </div>
+      <div class="pw-hint">Hint: this page is just for my lovely kidishka 💖</div>
+      <div id="pw-error" class="error" aria-live="polite" style="display:none">Wrong password — try again</div>
+    </div>
+  </div>
+
+  <!-- Splash screen -->
+  <div id="screen-splash" class="screen fade hidden">
+    <div class="splash-box">welcome my lovely kidishka</div>
+  </div>
+
+  <!-- Main app -->
+  <div id="app">
+    <header>
+      <h2>Welcome, my love 🌸</h2>
+      <nav class="top-nav" role="tablist" aria-label="Main navigation">
+        <button data-tab="letter" class="active">Letter</button>
+        <button data-tab="music">Music</button>
+        <button data-tab="reminder">Reminder</button>
+        <button data-tab="gallery">Gallery</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <div class="tabs-viewport">
+
+        <!-- LETTER -->
+        <section id="letter" class="tab">
+          <div class="letter-wrap">
+            <!-- PREVIEW (shown after first visit) -->
+            <div class="letter card letter-preview" id="letter-preview" style="display:none">
+              <div class="preview-title">Letter to my lovely</div>
+              <div class="lead">A card from the heart — open to read everything I wrote for you.</div>
+              <button class="open-btn" id="open-letter-btn">Open letter</button>
+            </div>
+
+            <!-- FULL LETTER -->
+            <article class="letter card" id="letter-full" style="display:none">
+              <div class="decor-heart">❤</div>
+              <h1>To my dearest jaanym</h1>
+              <div class="sparkles">✨✨</div>
+              <div class="content">
+                <p class="big">You are truly the best and the most wonderful. I am so happy I met you — every time I see your smile I become happy, and I always try to make you smile. I am grateful that you love me, that you listen to me, call me with sweet names, and take care of me. You send voice notes on Telegram, tell me what you are doing, share your ideas and your progress. I will never forget the scarf.</p>
+                <p class="big">You do all of this even when you are tired and have no strength left. I cherish everything you do, my dear. You are incredibly beautiful — your beauty is hard to describe with ordinary words: a lovely evening, warm Fridays in May, the smell after rain — and, honestly, you excite me.</p>
+                <p class="big">I will love you always. I will always try to understand you, to love and support you, and in the end I will be by your side. Love you so much, jaanym; remember that I am always near and will always love you.</p>
+                <p class="big">I love you as you are. I know none of us are perfect, but you are something special. I love the way you move your shoulders when you are happy, the way you enjoy tasty food, your hysterical laugh and the sweet little squint of your eyes — everything about you is so charming. I appreciate your simple compliments about everything, even the silly stuff. I love you very much, jaanym. Muaaa — a kiss on the forehead.</p>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- MUSIC (M1: list with covers) -->
+        <section id="music" class="tab">
+          <div class="card music-list">
+            <div class="title">These songs remind me of you</div>
+
+            <div class="music-row" role="button" tabindex="0">
+              <img class="music-cover" src="cover1.jpg" alt="cover 1">
+              <div class="music-meta">
+                <div class="music-title">Lyubov HD1080</div>
+                <div class="music-artist">Kaspijsky Gruz</div>
+              </div>
+            </div>
+
+            <div class="music-row" role="button" tabindex="0">
+              <img class="music-cover" src="cover2.jpg" alt="cover 2">
+              <div class="music-meta">
+                <div class="music-title">No. 1 Party Anthem</div>
+                <div class="music-artist">Arctic Monkeys</div>
+              </div>
+            </div>
+
+            <!-- add more rows similarly -->
+          </div>
+        </section>
+
+        <!-- REMINDER -->
+        <section id="reminder" class="tab">
+          <div class="card reminders">
+            <div class="title">Reminders</div>
+            <div class="rem-item"><input type="checkbox" id="r1"><label for="r1"> Eat often, my dear</label></div>
+            <div class="rem-item"><input type="checkbox" id="r2"><label for="r2"> Dress warmer</label></div>
+            <div class="rem-item"><input type="checkbox" id="r3"><label for="r3"> Rest and sleep often</label></div>
+            <div class="rem-item"><input type="checkbox" id="r4"><label for="r4"> Take breaks when tired</label></div>
+            <div class="rem-item"><input type="checkbox" id="r5"><label for="r5"> Drink water frequently</label></div>
+          </div>
+        </section>
+
+        <!-- GALLERY -->
+        <section id="gallery" class="tab">
+          <div class="card gallery-card">
+            <div class="title">Gallery</div>
+            <div class="gallery-grid" id="gallery-grid">
+              <!-- replace these src with your own files (kd1.jpg ... kd9.jpg) -->
+              <img src="kd1.jpg" alt="Photo 1"/>
+              <img src="kd2.jpg" alt="Photo 2"/>
+              <img src="kd3.jpg" alt="Photo 3"/>
+              <img src="kd4.jpg" alt="Photo 4"/>
+              <img src="kd5.jpg" alt="Photo 5"/>
+              <img src="kd6.jpg" alt="Photo 6"/>
+              <img src="kd7.jpg" alt="Photo 7"/>
+              <img src="kd8.jpg" alt="Photo 8"/>
+              <img src="kd9.jpg" alt="Photo 9"/>
+            </div>
+            <div class="gallery-note">I love these photos of you</div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer>Made with ♥ for you</footer>
+  </div>
+
+  <!-- floating hearts generated by JS -->
+  <script>
+    // floating hearts
+    for(let i=0;i<14;i++){
+      const h=document.createElement('div');
+      h.className='float-heart';
+      h.textContent='❤';
+      const size=Math.random()*30+12;
+      h.style.left=(Math.random()*92)+'vw';
+      h.style.fontSize=size+'px';
+      h.style.animationDuration=(8+Math.random()*8)+'s';
+      h.style.animationDelay=(Math.random()*-18)+'s';
+      document.body.appendChild(h);
+    }
+
+    // Elements
+    const pwInput = document.getElementById('pw');
+    const pwBtn = document.getElementById('pw-btn');
+    const pwError = document.getElementById('pw-error');
+    const pwScreen = document.getElementById('screen-password');
+    const splash = document.getElementById('screen-splash');
+    const app = document.getElementById('app');
+
+    const navBtns = document.querySelectorAll('nav.top-nav button');
+    const tabs = document.querySelectorAll('.tab');
+    const letterPreview = document.getElementById('letter-preview');
+    const letterFull = document.getElementById('letter-full');
+    const openLetterBtn = document.getElementById('open-letter-btn');
+
+    const correctPassword = 'Andy'; // chosen by you
+
+    function showError(){ pwError.style.display = 'block'; }
+    function hideError(){ pwError.style.display = 'none'; }
+
+    // helper: show a given tab id (music/reminder/gallery/letter)
+    function showTab(id){
+      tabs.forEach(t=>{ t.classList.remove('show'); t.style.display='none'; });
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.style.display = 'block';
+      requestAnimationFrame(()=> el.classList.add('show'));
+      // update nav active
+      navBtns.forEach(b=> b.classList.toggle('active', b.dataset.tab===id));
+    }
+
+    // First-time letter logic (R2)
+    function handleLetterInitial(firstShow){
+      if(firstShow){
+        // show full letter with first-time animation (L-D)
+        letterPreview.style.display = 'none';
+        letterFull.style.display = 'block';
+        letterFull.classList.add('first-appear');
+        // mark that first shown so next time we'll show preview
+        try{ localStorage.setItem('letterFirstShown','1'); }catch(e){}
+      } else {
+        // show preview card
+        letterFull.style.display = 'none';
+        letterPreview.style.display = 'flex';
+      }
+      showTab('letter');
+    }
+
+    // Open from preview into full letter (D1: same tab)
+    if(openLetterBtn){
+      openLetterBtn.addEventListener('click', ()=>{
+        letterPreview.style.display = 'none';
+        letterFull.style.display = 'block';
+        // subtle scale in
+        letterFull.classList.remove('first-appear');
+        letterFull.style.transform = 'scale(.995)';
+        requestAnimationFrame(()=>{ letterFull.style.transition = 'transform .38s ease, opacity .3s'; letterFull.style.transform = 'scale(1)'; });
+      });
+    }
+
+    // nav button clicks
+    navBtns.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const tab = btn.dataset.tab;
+        if(tab === 'letter'){
+          const alreadyFirstShown = localStorage.getItem('letterFirstShown') === '1';
+          const firstShowThisSession = !alreadyFirstShown && !sessionStorage.getItem('letterShownThisSession');
+          handleLetterInitial(firstShowThisSession);
+          sessionStorage.setItem('letterShownThisSession','1');
+        } else {
+          showTab(tab);
+        }
+      });
+    });
+
+    // Transition helper: fade out element with optional callback and blur at end
+    function fadeOutWithBlur(el, options = {}){
+      const {duration = 800, blurAt = 500, blurAmount = 6, callback} = options;
+      el.classList.remove('hidden');
+      el.style.transition = `opacity ${duration}ms ease`;
+      el.style.opacity = 1;
+      requestAnimationFrame(()=> el.style.opacity = 0);
+      setTimeout(()=>{ el.classList.add('blurred'); el.style.filter = `blur(${blurAmount}px)`; }, blurAt);
+      setTimeout(()=>{ if(callback) callback(); }, duration + 40);
+    }
+
+    function enterPassword(){
+      const val = pwInput.value.trim();
+      if(val === correctPassword){
+        hideError();
+        // fade password screen out
+        pwScreen.style.transition = 'opacity 450ms ease, transform 450ms ease';
+        pwScreen.style.opacity = 1;
+        requestAnimationFrame(()=>{ pwScreen.style.opacity = 0; pwScreen.style.transform = 'translateY(-8px)'; });
+        setTimeout(()=>{ pwScreen.style.display = 'none';
+          // show splash
+          splash.classList.remove('hidden');
+          splash.style.opacity = 0;
+          splash.style.transform = 'scale(1.02)';
+          setTimeout(()=>{ splash.style.transition = 'opacity 600ms ease, transform 600ms ease'; splash.style.opacity = 1; splash.style.transform = 'scale(1)'; },10);
+
+          // after short display, hide splash with blur at end and show app
+          setTimeout(()=>{
+            fadeOutWithBlur(splash, {duration:900, blurAt:550, blurAmount:6, callback: ()=>{
+              splash.classList.remove('blurred'); splash.style.filter = ''; splash.style.display = 'none';
+
+              // show app
+              app.style.display = 'flex'; app.style.opacity = 0; app.style.transform = 'translateY(6px)';
+              requestAnimationFrame(()=>{ app.style.transition = 'opacity 420ms ease, transform 420ms ease'; app.style.opacity = 1; app.style.transform = 'translateY(0)'; });
+
+              // Now show LETTER as first screen. Use sessionStorage to track first-show animation in this session
+              const alreadyFirstShown = localStorage.getItem('letterFirstShown') === '1';
+              const firstShowThisSession = !alreadyFirstShown && !sessionStorage.getItem('letterShownThisSession');
+              handleLetterInitial(firstShowThisSession);
+              sessionStorage.setItem('letterShownThisSession','1');
+            }});
+          },1200);
+
+        },470);
+      } else {
+        showError(); pwInput.focus();
+      }
+    }
+
+    pwBtn.addEventListener('click', enterPassword);
+    pwInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') enterPassword(); });
+
+    // initialize: hide all tabs until shown
+    tabs.forEach(t=>{ t.style.display='none'; t.classList.remove('show'); });
+
+    // gallery: click to open in new tab
+    const galleryGrid = document.getElementById('gallery-grid');
+    if(galleryGrid){
+      galleryGrid.addEventListener('click',(e)=>{ if(e.target.tagName === 'IMG'){ const src = e.target.src; window.open(src,'_blank'); }});
+    }
+
+    // reminders: allow checking and save to localStorage
+    document.querySelectorAll('.rem-item input[type="checkbox"]').forEach(ch=>{
+      const id = ch.id; try{ ch.checked = localStorage.getItem(id) === '1'; }catch(e){}
+      ch.addEventListener('change',()=>{ try{ localStorage.setItem(id, ch.checked ? '1' : '0'); }catch(e){}; ch.parentElement.style.opacity = ch.checked ? 0.6 : 1; });
+      ch.parentElement.style.opacity = ch.checked ? 0.6 : 1;
+    });
+
+    // focus password input on load
+    pwInput.focus();
+  </script>
+</body>
+</html>
